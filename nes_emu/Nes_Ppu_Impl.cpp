@@ -1,6 +1,7 @@
 
 // Nes_Emu 0.7.0. http://www.slack.net/~ant/
 
+/* AURORA_M163_VN2_CHR2007_A13A9_20261102: inicializacao e limpeza da flag M163. */
 #include "Nes_Ppu_Impl.h"
 
 #include <string.h>
@@ -39,6 +40,8 @@ Nes_Ppu_Impl::Nes_Ppu_Impl()
 	nt_extra_ram_used = false;
 	special_nt_mode = false;
 	vram_address_hook = NULL;
+	mapper163_chr_present = false;
+	mapper163_chr_auto_active = false;
 	/* AURORA_QN_PEC586_INIT_V7_20260917 */
 	pec586_1bpp_mode = false;
 	memset( pec586_tile_scratch, 0, sizeof pec586_tile_scratch );
@@ -135,7 +138,8 @@ const char *Nes_Ppu_Impl::configure_special_chr(
 	if ( !mixed && !pure ) return 0;
 
 	long ram_size = mixed ? aux_ram : requested_ram;
-	if ( ram_size <= 0 || ram_size > 0x8000 )
+	/* AURORA_M176_CHR256K_VN3: special CHR-RAM upper bound. */
+    if ( ram_size <= 0 || ram_size > 0x40000 )
 		return "Invalid special CHR RAM size";
 
 	long total = (mixed ? rom_size : 0) + ram_size;
@@ -144,8 +148,16 @@ const char *Nes_Ppu_Impl::configure_special_chr(
 	if ( mixed ) memcpy( mem, rom, rom_size );
 	memset( mem + (mixed ? rom_size : 0), 0xff, ram_size );
 
+	/* AURORA_M176_CHR256K_VN3: preallocate both before modifying PPU state. */
+	const long new_tile_count = total / bytes_per_tile;
+	uint8_t* new_tile_cache = new uint8_t [
+		new_tile_count * sizeof(cached_tile_t) * 2 + cache_line_size];
+	if (!new_tile_cache) {
+		delete [] mem;
+		return "Out of memory allocating special CHR tile cache";
+	}
 	delete [] tile_cache_mem;
-	tile_cache_mem = NULL;
+	tile_cache_mem = new_tile_cache;
 	delete [] special_chr_data;
 	special_chr_data = mem;
 	special_chr_mode = true;
@@ -159,12 +171,9 @@ const char *Nes_Ppu_Impl::configure_special_chr(
 	for ( int i = 0; i < chr_addr_size / chr_page_size; ++i )
 		chr_page_writable [i] = !mixed;
 
-	long tile_count = chr_size / bytes_per_tile;
-	tile_cache_mem = new uint8_t [tile_count * sizeof (cached_tile_t) * 2 + cache_line_size];
-	CHECK_ALLOC( tile_cache_mem );
 	tile_cache = (cached_tile_t*) (tile_cache_mem + cache_line_size -
 		(uintptr_t) tile_cache_mem % cache_line_size);
-	flipped_tiles = tile_cache + tile_count;
+	flipped_tiles = tile_cache + new_tile_count;
 	any_tiles_modified = false;
 	rebuild_chr( 0, chr_size );
 	set_chr_bank( 0, chr_addr_size, 0 );
@@ -182,6 +191,8 @@ void Nes_Ppu_Impl::close_chr()
 	special_chr_mode = false;
 	chr_read_or_mask = 0;
 	special_nt_mode = false;
+	mapper163_chr_present = false;
+	mapper163_chr_auto_active = false;
 	pec586_1bpp_mode = false;
 	for ( int i = 0; i < chr_addr_size / chr_page_size; ++i )
 		chr_page_writable [i] = false;

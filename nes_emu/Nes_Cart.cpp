@@ -49,6 +49,8 @@ void Nes_Cart::clear()
 	mapper = 0;
 	mapper_code_value = 0;
 	submapper = 0;
+    nes2_header_ = false;
+    aurora_nes2_chr_ram_bytes_ = 0;
 }
 
 long Nes_Cart::round_to_bank_size( long n )
@@ -193,6 +195,11 @@ const char * Nes_Cart::load_ines( Auto_File_Reader in )
 	if ( nes2 )
 	{
 		set_mapper_nes2( h.flags, h.flags2, h.zero [0] );
+        /* AURORA_M176_CHR256K_VN3: byte 11, RAM/NVRAM nybbles.
+           Sizes are 64 << shift; zero means absent, not 64 bytes. */
+        aurora_nes2_chr_ram_bytes_ =
+            AuroraNes2RamSize( h.zero[3] & 0x0F ) +
+            AuroraNes2RamSize( (h.zero[3] >> 4) & 0x0F );
 
 		const uint8_t size_msb = h.zero [1];
 

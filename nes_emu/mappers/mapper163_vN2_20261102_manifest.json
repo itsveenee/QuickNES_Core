@@ -1,0 +1,21 @@
+{
+  "version": "vN2_20261102",
+  "time_utc": "2026-11-02T18:35:46.022882+00:00",
+  "files": {
+    "mapper": {
+      "relative": "nes_emu/mappers/mapper163.hpp",
+      "source": "ef8d3f7ed789fa8828e575cc23c1727991c72c6bc49316e1fccfb0714afc4d24",
+      "patched": "b4a4164937c3d544bec3d50fe4fff57befafb3615a9e8630bdecb033a883ff38"
+    },
+    "ppu_h": {
+      "relative": "nes_emu/Nes_Ppu_Impl.h",
+      "source": "9cd7edc68f8f131cf2ddea4e2fd3df20b44f9908f047fbb2794ed5b1e3a6c098",
+      "patched": "1cf9282445f5576c914138cc819c0f8dc714c9ebb40e62a0004d5517acc405ac"
+    },
+    "ppu_cpp": {
+      "relative": "nes_emu/Nes_Ppu_Impl.cpp",
+      "source": "a3bba8c6ddc7275b611c210a0531414c35946811b5f9712b8d8ef4c288041a0f",
+      "patched": "3a748daa13f71221ed6f11ea7750ddf61a8b4625fcdc46f5d3ddaf464c3b11d3"
+    }
+  }
+}

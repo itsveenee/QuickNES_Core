@@ -59,7 +59,8 @@ public:
 	enum { spr_ram_size = 0x100 };
 	enum { nametable_max = 0x800 };
 	/* AURORA_FINAL10_STATE_V1 */
-	enum { chr_max = 0x8000 };
+	/* AURORA_M176_CHR256K_VN3: 256 KiB, inclusive CHR-RAM em savestates. */
+    enum { chr_max = 0x40000 };
 	uint8_t *ram, *sram, *spr_ram, *nametable, *chr;
 	uint8_t* nametable_extra;
 	uint8_t* mmc5_exram;

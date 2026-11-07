@@ -35,6 +35,8 @@ public:
 	long prg_nonvolatile_ram_size() const { return prg_nonvolatile_ram_size_; }
 	/* AURORA_VN79_NES2_35_RAM_SEMANTICS */
 	bool nes2_header() const { return nes2_header_; }
+    /* AURORA_M176_CHR256K_VN3: CHR-RAM declared in NES2 header byte 11. */
+    long aurora_nes2_chr_ram_size() const { return aurora_nes2_chr_ram_bytes_; }
 	
 	// Size of PRG data
 	long prg_size() const { return prg_size_; }
@@ -81,6 +83,7 @@ private:
 	long prg_volatile_ram_size_;
 	long prg_nonvolatile_ram_size_;
 	bool nes2_header_;
+    long aurora_nes2_chr_ram_bytes_; /* zero if not specified */
 	unsigned mapper;
 	unsigned mapper_code_value;
 	unsigned submapper;
@@ -128,6 +131,8 @@ inline bool Nes_Cart::has_battery_ram() const
  */
 inline void Nes_Cart::set_mapper( int mapper_lsb, int mapper_msb )
 {
+	nes2_header_ = false;
+	aurora_nes2_chr_ram_bytes_ = 0;
 	mapper = mapper_msb * 0x100 + mapper_lsb;
 	mapper_code_value =
 		(mapper_msb & 0xF0) | ((mapper_lsb >> 4) & 0x0F);

@@ -2,6 +2,8 @@
 #include "Nes_Mapper.h"
 #include <string.h>
 
+/* AURORA_M163_VN2_CHR2007_A13A9_20261102: PPU $2007 escreve no banco fisico; vN1 preservada. */
+/* AURORA_MAPPER163_VN1_20261102: PRG swap correto, feedback sem remap, CHR auto preservado. */
 /* AURORA_QUICKNES_MAPPER163_V7_20260917
  * Nanjing FC-001.  Implements the register-bit swap/protection feedback and
  * the hardware PPU A9 latch used by the automatic 4 KiB CHR-RAM switching. */
@@ -35,6 +37,9 @@ class Mapper163 : public Nes_Mapper
             }
             else
                 set_chr_bank(0x0000, bank_8k, 0);
+            /* vN2: somente apos o flush/render anterior ao remapeamento.
+             * A PPU usa este sinal apenas para escritas $2007 fisicas. */
+            emu().ppu.set_mapper163_chr_mode(true, (s.reg[0] & 0x80U) != 0);
             return;
         }
 
@@ -54,24 +59,39 @@ class Mapper163 : public Nes_Mapper
     {
         uint8_t index = (uint8_t)((addr >> 8) & 3);
         uint8_t value = (uint8_t)data;
-        const uint8_t last_swapped =
-            (uint8_t)(cart().prg_size() == 0x100000L ? 1 : 2);
+        /* NESdev / FCEUmm: o ASIC troca D0/D1 em reg0 sempre,
+         * em reg1 apenas em ROMs com menos de ~2 MiB e nunca em reg2.
+         * O teste de 2024 KiB corresponde ao upstream do FCEUmm. */
+        const unsigned last_swapped =
+            (cart().prg_size() < (2024L * 1024L)) ? 1U : 0U;
 
         if ((s.reg[3] & 0x01) && index <= last_swapped)
             value = (uint8_t)((value & ~3) |
                               ((value >> 1) & 1) |
                               ((value << 1) & 2));
 
+        /* A0=1: feedback de protecao; nenhum banco PRG/CHR muda.
+         * A logica de feedback do QuickNES e do FCEUmm e preservada. */
         if (addr & 1)
         {
             if ((s.reg[1] & 0x01) && !(value & 0x01))
                 s.reg[1] ^= 0x04;
+            return;
         }
-        else
-            s.reg[index] = value;
 
-        update_prg();
-        update_chr(false);
+        const uint8_t changed = (uint8_t)(s.reg[index] ^ value);
+        if (!changed) return;
+        s.reg[index] = value;
+
+        /* Nao forcar renderizacao da PPU em escritas que afetam so PRG
+         * ou feedback. O latch A9/A13 mantem o caminho grafico existente. */
+        if (index == 0U)
+        {
+            update_prg();
+            if (changed & 0x80U) update_chr(false);
+        }
+        else if (index == 2U || (index == 3U && (changed & 0x04U)))
+            update_prg();
     }
 
 public:

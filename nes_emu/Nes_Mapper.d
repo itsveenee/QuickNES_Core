@@ -85,6 +85,7 @@ nes_emu/Nes_Mapper.o: nes_emu/Nes_Mapper.cpp nes_emu/Nes_Mapper.h \
  nes_emu/mappers/aurora_vn32_mapper167.hpp \
  nes_emu/mappers/aurora_vn49_mapper173.hpp \
  nes_emu/mappers/aurora_vn53_mapper176.hpp \
+ nes_emu/mappers/aurora_vn216_mapper176.hpp \
  nes_emu/mappers/aurora_vn35_mapper177.hpp \
  nes_emu/mappers/aurora_vn31_mapper178.hpp \
  nes_emu/mappers/aurora_vn44_mapper183.hpp \
@@ -286,6 +287,7 @@ nes_emu/mappers/aurora_vn32_mapper166.hpp:
 nes_emu/mappers/aurora_vn32_mapper167.hpp:
 nes_emu/mappers/aurora_vn49_mapper173.hpp:
 nes_emu/mappers/aurora_vn53_mapper176.hpp:
+nes_emu/mappers/aurora_vn216_mapper176.hpp:
 nes_emu/mappers/aurora_vn35_mapper177.hpp:
 nes_emu/mappers/aurora_vn31_mapper178.hpp:
 nes_emu/mappers/aurora_vn44_mapper183.hpp:

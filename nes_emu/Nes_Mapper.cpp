@@ -143,6 +143,7 @@ Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111-1307 USA */
 #include "mappers/aurora_vn32_mapper167.hpp"
 #include "mappers/aurora_vn49_mapper173.hpp"
 #include "mappers/aurora_vn53_mapper176.hpp"
+#include "mappers/aurora_vn216_mapper176.hpp"
 #include "mappers/aurora_vn35_mapper177.hpp"
 #include "mappers/aurora_vn31_mapper178.hpp"
 #include "mappers/aurora_vn44_mapper183.hpp"
@@ -429,15 +430,10 @@ if (mapperCode == 42 && (
     (cart->prg_size() != 160 * 1024 && cart->prg_size() != 256 * 1024)))
     return NULL;
 /* AURORA_VN43_GREEN_BERET_ONLY_END */
-/* AURORA_VN53_176_FK_ONLY_BEGIN */
-/* Only FK23C/FK-xxx variants 0 and 1. Legacy iNES dumps with
-   very large CHR-RAM banks cannot be mistaken for subtype zero. */
-if (mapperCode == 176 &&
-    (cart->submapper_code() > 1 ||
-     (cart->submapper_code() == 0 && cart->chr_size() == 0 &&
-      cart->prg_size() >= 0x400000L)))
-    return NULL;
-/* AURORA_VN53_176_FK_ONLY_END */
+/* AURORA_VN216_MAPPER176_0_5: NES2 explicitly describes submappers. */
+if (mapperCode == 176 && cart->nes2_header() &&
+    cart->submapper_code() > 5) return NULL;
+/* AURORA_VN216_MAPPER176_0_5_END */
 /* AURORA_VN55_M268_SUBMAPPER_GUARD_BEGIN */
   /* COOLBOY/MINDKIDS original PCB submappers 0/1 only. */
   if (mapperCode == 268 && cart->submapper_code() > 1) return NULL;
@@ -594,7 +590,7 @@ if (mapperCode == 176 &&
     case 166: mapper = new AuroraVn32Mapper166(); break;
     case 167: mapper = new AuroraVn32Mapper167(); break;
     case 173: mapper = new AuroraVn49Mapper173(); break;
-    case 176: mapper = new AuroraVn53Mapper176(); break;
+    case 176: mapper = new AuroraVn216Mapper176(); break;
     case 177: mapper = new AuroraVn35Mapper177(); break;
     case 178: mapper = new AuroraVn31Mapper178(); break;
     case 183: mapper = new AuroraVn44Mapper183(); break;

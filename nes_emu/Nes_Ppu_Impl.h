@@ -3,6 +3,7 @@
 
 // Nes_Emu 0.7.0
 
+/* AURORA_M163_VN2_CHR2007_A13A9_20261102: controle especifico do M163, fast path mantido. */
 #ifndef NES_PPU_IMPL_H
 #define NES_PPU_IMPL_H
 /* AURORA_M79_MMC5_ACCURACY_VN207: mapper-specific BG/OBJ banking */
@@ -84,6 +85,11 @@ public:
 	void set_chr_read_or( int mask );
 	void set_nt_bank_chr( int page, long chr_1k_bank );
 	void set_vram_address_hook( Nes_Mapper* m ) { vram_address_hook = m; }
+    /* vN2 M163: inativo para qualquer outro mapper. */
+    void set_mapper163_chr_mode(bool present, bool auto_on) {
+        mapper163_chr_present = present;
+        mapper163_chr_auto_active = auto_on;
+    }
 	void notify_vram_address( int addr );
 	void notify_vram_data_write( int addr );
 	/* AURORA_QN_PEC586_1BPP_PPU_V7_20260917 */
@@ -211,6 +217,8 @@ private:
 	bool nt_extra_ram_used;
 	bool special_nt_mode;
 	Nes_Mapper* vram_address_hook;
+    bool mapper163_chr_present;
+    bool mapper163_chr_auto_active;
 
 	bool pec586_1bpp_mode;
 	cached_tile_t pec586_tile_scratch;
@@ -355,6 +363,29 @@ inline int Nes_Ppu_Impl::write_2007( int data )
 	changed ^= addr;
 	addr &= 0x3fff;
 	
+	/* AURORA M163 vN2: a CPU escreve pela porta $2007, mas a CHR-RAM
+	 * fisica pode estar na outra metade de 4 KiB. O antigo caminho
+	 * rapida escrevia em chr_ram[addr] ignorando chr_pages[...].
+	 * Aplicar SOMENTE quando o mapper 163 habilitou CHR auto.
+	 * Em $2000-$3FFF, notificar A13/A9 e seguir caminho NT/paleta usual. */
+	/* O latch A9/A13 continua ativo mesmo com o modo automático desligado. */
+	if (mapper163_chr_present)
+		notify_vram_address(addr);
+	if (mapper163_chr_auto_active)
+	{
+		if ((unsigned)addr < 0x2000U)
+		{
+			const long physical = map_chr_addr((unsigned)addr);
+			if ((unsigned long)physical < (unsigned long)chr_size)
+			{
+				chr_ram[physical] = (uint8_t)data;
+				const unsigned tile = (unsigned)physical / bytes_per_tile;
+				modified_tiles[tile >> 3] |= (uint8_t)(1U << (tile & 7U));
+				any_tiles_modified = true;
+			}
+			return changed;
+		}
+	}
 	// use index into modified_tiles [] since it's calculated sooner than addr is masked
 	if ( (unsigned) mod_index < 0x2000 / divisor )
 	{

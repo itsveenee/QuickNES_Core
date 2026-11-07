@@ -1,0 +1,49 @@
+{
+  "version": "vN3_20261102",
+  "root": "/home/marcos/git/SNESticleAurora",
+  "timestamp": "20261102T154821_914074Z",
+  "files": [
+    {
+      "path": "src/third_party/quicknes/nes_emu/Nes_Mapper.cpp",
+      "backup": "20261102T154821_914074Z_00.original",
+      "old_sha": "55d2e8991021ee663752d5898f45137d34e006bcd31a6f6c8a3d89bdea647b64",
+      "new_sha": "2037dd302f5e0a8904c64d80e7e90b72e22efdf7bf22e4a63e03338695f98698"
+    },
+    {
+      "path": "src/third_party/quicknes/nes_emu/mappers/aurora_vn216_mapper176.hpp",
+      "backup": null,
+      "old_sha": null,
+      "new_sha": "20e45c9f2b636d7267c728e17ece15a501c36cfdf1c5f6fc4d704f5d9141d749"
+    },
+    {
+      "path": "src/third_party/quicknes/nes_emu/Nes_Ppu_Impl.cpp",
+      "backup": "20261102T154821_914074Z_02.original",
+      "old_sha": "4d3287be3661e4f632cf1257a03bf7ed19d198654ebd9512d30a77b679eb44a3",
+      "new_sha": "a3bba8c6ddc7275b611c210a0531414c35946811b5f9712b8d8ef4c288041a0f"
+    },
+    {
+      "path": "src/third_party/quicknes/nes_emu/Nes_Cart.h",
+      "backup": "20261102T154821_914074Z_03.original",
+      "old_sha": "0a4cb73b18576da0d1fc88c1451549694f37a50e9c9e63c4437b58872e6f27c6",
+      "new_sha": "3a9692c7d41e3dea17f7a8564e00577e5c0f1f00120a411ca30cabd72473dcff"
+    },
+    {
+      "path": "src/third_party/quicknes/nes_emu/Nes_Cart.cpp",
+      "backup": "20261102T154821_914074Z_04.original",
+      "old_sha": "8f190eda77ecc8a129ead85721bbd4a845f128a74553d72b5f694f1bd3500b6c",
+      "new_sha": "ba6056478b555c0fb3b26e1c84bc57c188161d21e1f5785abbf600b16043c911"
+    },
+    {
+      "path": "src/third_party/quicknes/nes_emu/Nes_State.h",
+      "backup": "20261102T154821_914074Z_05.original",
+      "old_sha": "cc36e81ed20cd9f239b469772d54968f0fd6805de1b2aaaa74a8f8b09230c603",
+      "new_sha": "bd5dff5040eb5b7d69e93a9e5558842b9b48ab750809d193158cff433b7a9383"
+    },
+    {
+      "path": "src/nes/quicknes/quicknes_bridge.cpp",
+      "backup": "20261102T154821_914074Z_06.original",
+      "old_sha": "2c891f30f7483096abde301f1f521a84e865a8ebe3b2f3fc2d7583324d6c061f",
+      "new_sha": "6b3b3b07dc9900e515f2f9245cede4c4c38b0f853a0e0d55423c99b42ce58525"
+    }
+  ]
+}
